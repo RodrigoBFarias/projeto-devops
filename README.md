@@ -34,15 +34,6 @@ Os testes cobrem aumento, redução, igualdade (0,00%), preço novo, preço zero
    - **Variable** `SONAR_ORGANIZATION`: a chave da organização Sonar.
 4. Faça `git push` para disparar a pipeline. No GitHub, confira **Actions**; no SonarQube Cloud, abra o projeto para ver a análise.
 
-Não coloque o token no código, no `.env` ou em mensagens. Se o workflow falhar, confira primeiro se as duas variáveis e o segredo existem e se correspondem ao projeto/organização importados.
-
-## Roteiro para apresentação
-
-1. Em **Produtos**, cadastre um produto interno com código, nome e unidade (por exemplo `1076`, `Açúcar de coco`, `KG`).
-2. Em **Fornecedores**, cadastre o fornecedor cujo PDF será enviado.
-3. Em **Importar PDF**, escolha o fornecedor e envie um arquivo pesquisável. A tela mostra os itens extraídos, permite corrigir descrição, preço, unidade e apresentação e associar cada linha ao produto interno.
-4. Clique **Confirmar importação**. Preços válidos recebem `Novo`, `Aumentou`, `Diminuiu` ou `Sem alteração`; itens sem produto associado ou com preço ausente/zero permanecem `Pendente`.
-5. Abra **Histórico** para consultar as variações e filtrar por produto, fornecedor ou importação. Enviar novamente o mesmo arquivo para o mesmo fornecedor retorna alerta de duplicidade; fornecedores diferentes podem usar o mesmo PDF.
 
 ## PDFs de demonstração
 
