@@ -12,7 +12,7 @@ final class PdfPriceParser {
   record Parsed(String description,String reference,String unit,String presentation,BigDecimal price,String status) {}
   private record NumberCell(String value,int start,int end) {}
   private enum Layout { REFERENCE, WHOLESALE_RETAIL, GENERIC }
-  private static final Pattern MONEY=Pattern.compile("(?<![\\p{L}\\d])(?:R\\$\\s*)?(-?\\d{1,3}(?:[.]\\d{3})*(?:,\\d{1,2})?|-?\\d+(?:[.,]\\d{1,2})?)(?![\\p{L}\\d])");
+  private static final Pattern MONEY=Pattern.compile("(?<![\\p{L}\\d.,])(?:R\\$\\s*)?(-?\\d{1,3}(?:[.,]\\d{3})*(?:[.,]\\d{1,2})?|-?\\d+(?:[.,]\\d{1,2})?)(?![\\p{L}\\d.,])");
   private static final Pattern REFERENCE=Pattern.compile("^\\s*(\\d{2,})\\s*(?:[|;]\\s*|\\s+)(.*)$");
   private static final Pattern UNIT=Pattern.compile("(?i)(?:^|\\s)(KG|UN|UND|CX|FD|PCT|LT|ML)\\s*$");
 
@@ -97,7 +97,14 @@ final class PdfPriceParser {
   private static String clean(String s) { return s.replaceAll("\\s*[|;]\\s*"," ").replaceAll("\\s+"," ").trim(); }
   static String normalize(String s) { return Normalizer.normalize(s,Normalizer.Form.NFD).replaceAll("\\p{M}","").replaceAll("[^A-Za-z0-9]+"," ").trim().toUpperCase(Locale.ROOT); }
   static BigDecimal parseMoney(String raw) {
-    try { String s=raw.replace("R$","").replace(" ",""); if(s.contains(",")) s=s.replace(".","").replace(',','.'); return new BigDecimal(s); }
+    try {
+      String s=raw.replace("R$","").replace(" ","");
+      if(s.contains(",")&&s.contains(".")) {
+        if(s.lastIndexOf(',')>s.lastIndexOf('.')) s=s.replace(".","").replace(',','.');
+        else s=s.replace(",","");
+      } else if(s.contains(",")) s=s.replace(',','.');
+      return new BigDecimal(s);
+    }
     catch(Exception e) { return null; }
   }
 }

@@ -14,10 +14,12 @@ function Add-Text([System.Text.StringBuilder]$builder, [int]$x, [int]$y, [int]$s
 function Add-Rule([System.Text.StringBuilder]$builder, [int]$y) {
   [void]$builder.Append("0.65 w 32 $y m 580 $y l S`n")
 }
-function New-QuotePdf([string]$fileName, [string]$supplier, [string]$date, [string]$layout, [object[]]$rows) {
+function New-QuotePdf([string]$fileName, [string]$supplier, [string]$date, [string]$layout, [object[]]$rows, [string]$revision = '') {
   $content = [System.Text.StringBuilder]::new()
   [void]$content.Append("0.12 0.31 0.26 rg 32 744 5 28 re f`n0 0 0 rg`n")
-  Add-Text $content 48 754 18 "COTAÇÃO DE PREÇOS - $supplier"
+  $title = "COTAÇÃO DE PREÇOS - $supplier"
+  if ($revision) { $title += " - $revision" }
+  Add-Text $content 48 754 18 $title
   Add-Text $content 48 733 9 "DATA: $date  |  VALORES FICTICIOS PARA DEMONSTRACAO"
   [void]$content.Append("0.91 0.95 0.92 rg 32 680 548 26 re f`n0 0 0 rg`n")
   if ($layout -eq 'A') {
@@ -103,3 +105,5 @@ New-QuotePdf 'Fornecedor_A_02_Formato_A.pdf' 'FORNECEDOR A' '2026-11-28' 'A' $a2
 New-QuotePdf 'Fornecedor_B_01_Formato_B.pdf' 'FORNECEDOR B' '2026-11-26' 'B' $b1
 New-QuotePdf 'Fornecedor_B_02_Formato_B.pdf' 'FORNECEDOR B' '2026-11-28' 'B' $b2
 New-QuotePdf 'Fornecedor_A_03_Pendente.pdf' 'FORNECEDOR A' '2026-11-28' 'A' $pending
+New-QuotePdf 'Fornecedor_B_01_Formato_B_Corrigido.pdf' 'FORNECEDOR B' '2026-11-26' 'B' $b1 'VERSAO CORRIGIDA'
+New-QuotePdf 'Fornecedor_B_02_Formato_B_Corrigido.pdf' 'FORNECEDOR B' '2026-11-28' 'B' $b2 'VERSAO CORRIGIDA'
