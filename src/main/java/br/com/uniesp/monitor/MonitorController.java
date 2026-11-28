@@ -26,7 +26,13 @@ class MonitorController {
   @PutMapping("/products/{id}") Product editProduct(@PathVariable Long id,@RequestBody Product p){Product old=products.findById(id).orElseThrow(()->bad("Produto não encontrado"));validateProduct(p);old.code=p.code;old.name=p.name;old.category=p.category;old.unit=p.unit;old.purchasePrice=p.purchasePrice;old.salePrice=p.salePrice;old.stock=p.stock;old.minStock=p.minStock;old.status=p.status;return products.save(old);}
   @DeleteMapping("/products/{id}") void deleteProduct(@PathVariable Long id){products.deleteById(id);}
   @GetMapping("/suppliers") List<Supplier> suppliers(){return suppliers.findAll();}
-  @PostMapping("/suppliers") Supplier addSupplier(@RequestBody Supplier s){if(s.name==null||s.name.isBlank())throw bad("Nome do fornecedor é obrigatório");if(suppliers.existsByNameIgnoreCase(s.name)||(s.identification!=null&&!s.identification.isBlank()&&suppliers.existsByIdentification(s.identification)))throw bad("Fornecedor com nome ou identificação já cadastrado");return suppliers.save(s);}
+  @PostMapping("/suppliers") Supplier addSupplier(@RequestBody Supplier s){
+    if(s.name==null||s.name.isBlank())throw bad("Nome do fornecedor é obrigatório");
+    if(s.identification!=null&&s.identification.isBlank())s.identification=null;
+    if(s.email!=null&&s.email.isBlank())s.email=null;
+    if(suppliers.existsByNameIgnoreCase(s.name)||(s.identification!=null&&suppliers.existsByIdentification(s.identification)))throw bad("Fornecedor com nome ou identificação já cadastrado");
+    return suppliers.save(s);
+  }
   @PostMapping(value="/imports/preview",consumes=MediaType.MULTIPART_FORM_DATA_VALUE)
   @Transactional PriceImport preview(@RequestParam Long supplierId,@RequestParam MultipartFile file)throws IOException {
     Supplier supplier=suppliers.findById(supplierId).orElseThrow(()->bad("Fornecedor não encontrado")); byte[] bytes=file.getBytes();String hash=sha256(bytes);
