@@ -44,7 +44,7 @@ Não coloque o token no código, no `.env` ou em mensagens. Se o workflow falhar
 4. Clique **Confirmar importação**. Preços válidos recebem `Novo`, `Aumentou`, `Diminuiu` ou `Sem alteração`; itens sem produto associado ou com preço ausente/zero permanecem `Pendente`.
 5. Abra **Histórico** para consultar as variações e filtrar por produto, fornecedor ou importação. Enviar novamente o mesmo arquivo para o mesmo fornecedor retorna alerta de duplicidade; fornecedores diferentes podem usar o mesmo PDF.
 
-Os PDFs em `Referencias/` são amostras para a apresentação. O parser considera linhas de texto com descrição seguida por preço, com ou sem código de referência/unidade; ignora cabeçalhos comuns. PDF escaneado sem camada de texto precisa de OCR, que está fora deste MVP. Linhas com preço ou vínculo inconclusivo são preservadas na prévia para conferência. Produtos ausentes em uma importação não têm seu último preço apagado.
+Os PDFs em `Referencias/` são amostras para a apresentação. O parser reconhece o formato A (`Ref. Interna | Produto | Unidade | Preço KG | Preço Fardo`) e cria uma linha de conferência por apresentação de preço, e o formato B (`Descrição | Atacado | Varejo`) separa as duas faixas da mesma forma. Código interno, descrição e unidade são extraídos separadamente; linhas com preço ausente/zero ficam pendentes na prévia. PDF escaneado sem camada de texto precisa de OCR, que está fora deste MVP. Produtos ausentes em uma importação não têm seu último preço apagado.
 
 ## API principal
 

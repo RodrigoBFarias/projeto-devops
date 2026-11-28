@@ -33,7 +33,7 @@ import java.time.LocalDateTime;
   @Column(length=64) public String fileHash;
   public int itemCount;
   public String status="PREVIEW";
-  @OneToMany(mappedBy="priceImport",cascade=CascadeType.ALL,orphanRemoval=true) public java.util.List<ImportItem> items=new java.util.ArrayList<>();
+  @OneToMany(mappedBy="priceImport",cascade=CascadeType.ALL,orphanRemoval=true,fetch=FetchType.EAGER) public java.util.List<ImportItem> items=new java.util.ArrayList<>();
   public PriceImport() {}
 }
 @Entity class ImportItem {

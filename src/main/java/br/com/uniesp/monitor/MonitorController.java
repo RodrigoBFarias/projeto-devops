@@ -36,13 +36,17 @@ class MonitorController {
   @PostMapping(value="/imports/preview",consumes=MediaType.MULTIPART_FORM_DATA_VALUE)
   @Transactional PriceImport preview(@RequestParam Long supplierId,@RequestParam MultipartFile file)throws IOException {
     Supplier supplier=suppliers.findById(supplierId).orElseThrow(()->bad("Fornecedor não encontrado")); byte[] bytes=file.getBytes();String hash=sha256(bytes);
-    if(imports.existsBySupplierIdAndFileHash(supplierId,hash))throw new ResponseStatusException(HttpStatus.CONFLICT,"Este PDF já foi importado para este fornecedor");
-    PriceImport imp=new PriceImport();imp.supplier=supplier;imp.fileName=file.getOriginalFilename()==null?"arquivo.pdf":file.getOriginalFilename();imp.fileHash=hash;imp.status="PREVIEW";imp=imports.save(imp);log.info("import_id={} event=start supplier_id={} file={}",imp.id,supplier.id,imp.fileName);
+    var previous=imports.findFirstBySupplierIdAndFileHash(supplierId,hash);
+    if(previous.isPresent()&&!"PREVIEW".equals(previous.get().status))throw new ResponseStatusException(HttpStatus.CONFLICT,"Este PDF já foi importado para este fornecedor");
+    PriceImport imp;
+    if(previous.isPresent()) { imp=previous.get();imp.items.clear();imp.itemCount=0;imp.status="PREVIEW"; }
+    else { imp=new PriceImport();imp.supplier=supplier;imp.fileHash=hash;imp.status="PREVIEW"; }
+    imp.fileName=file.getOriginalFilename()==null?"arquivo.pdf":file.getOriginalFilename();imp=imports.save(imp);log.info("import_id={} event=start supplier_id={} file={}",imp.id,supplier.id,imp.fileName);
     try { for(var parsed:parser.parse(bytes)){ImportItem item=new ImportItem();item.priceImport=imp;item.description=parsed.description();item.referenceCode=parsed.reference();item.unit=parsed.unit();item.presentation=parsed.presentation();item.price=parsed.price();item.status=parsed.status();
       var mapped=mappings.findFirstBySupplierIdAndNormalizedDescriptionAndUnitIgnoreCaseAndPresentationIgnoreCase(supplier.id,PdfPriceParser.normalize(item.description),Objects.toString(item.unit,""),"");
       if(mapped.isPresent())item.product=mapped.get().product; else products.findAll().stream().filter(p->p.code!=null&&p.code.equals(item.referenceCode)||PdfPriceParser.normalize(p.name).equals(PdfPriceParser.normalize(item.description))).findFirst().ifPresent(p->item.product=p);
       if(item.product==null)item.status="PENDENTE";imp.items.add(item);}
-      imp.itemCount=imp.items.size();return imports.save(imp);
+      imp.itemCount=countProducts(imp);return imports.save(imp);
     } catch(Exception e){imp.status="FALHA";imports.save(imp);log.error("import_id={} event=failure reason={}",imp.id,e.getMessage());if(e instanceof IOException io)throw io;throw e;}
   }
   @GetMapping("/imports") List<PriceImport> imports(){return imports.findAllByOrderByCreatedAtDesc();}
@@ -56,11 +60,12 @@ class MonitorController {
       var mapping=mappings.findFirstBySupplierIdAndNormalizedDescriptionAndUnitIgnoreCaseAndPresentationIgnoreCase(imp.supplier.id,PdfPriceParser.normalize(item.description),Objects.toString(item.unit,""),Objects.toString(item.presentation,""));
       if(mapping.isEmpty()){ProductMapping m=new ProductMapping();m.supplier=imp.supplier;m.product=item.product;m.normalizedDescription=PdfPriceParser.normalize(item.description);m.unit=Objects.toString(item.unit,"");m.presentation=Objects.toString(item.presentation,"");mappings.save(m);}
     }
-    imp.itemCount=imp.items.size();imp.status="CONCLUIDA";PriceImport saved=imports.save(imp);log.info("import_id={} event=completed item_count={} status={}",id,imp.itemCount,imp.status);return saved;
+    imp.itemCount=countProducts(imp);imp.status="CONCLUIDA";PriceImport saved=imports.save(imp);log.info("import_id={} event=completed item_count={} status={}",id,imp.itemCount,imp.status);return saved;
   }
   @GetMapping("/history") List<ImportItem> history(@RequestParam(required=false) Long productId,@RequestParam(required=false) Long supplierId,@RequestParam(required=false) Long importId){return items.findAll().stream().filter(i->i.priceImport.status.equals("CONCLUIDA")).filter(i->productId==null||i.product!=null&&i.product.id.equals(productId)).filter(i->supplierId==null||i.priceImport.supplier.id.equals(supplierId)).filter(i->importId==null||i.priceImport.id.equals(importId)).sorted(Comparator.comparing((ImportItem i)->i.priceImport.createdAt).reversed()).toList();}
   private static void validateProduct(Product p){if(p.name==null||p.name.isBlank())throw bad("Nome do produto é obrigatório");if(p.unit==null||p.unit.isBlank())throw bad("Unidade é obrigatória");for(BigDecimal v:List.of(n(p.purchasePrice),n(p.salePrice),n(p.stock),n(p.minStock)))if(v.signum()<0)throw bad("Valores negativos não são permitidos");}
   private static BigDecimal n(BigDecimal x){return x==null?BigDecimal.ZERO:x;}
+  private static int countProducts(PriceImport imp){return (int)imp.items.stream().map(i->i.referenceCode!=null&&!i.referenceCode.isBlank()?i.referenceCode:PdfPriceParser.normalize(i.description)).distinct().count();}
   private static ResponseStatusException bad(String message){return new ResponseStatusException(HttpStatus.BAD_REQUEST,message);}
   private static String sha256(byte[] data){try{return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(data));}catch(NoSuchAlgorithmException e){throw new IllegalStateException(e);}}
 }

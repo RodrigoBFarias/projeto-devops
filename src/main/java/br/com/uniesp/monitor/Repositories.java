@@ -10,6 +10,7 @@ interface SupplierRepo extends JpaRepository<Supplier,Long> {
 }
 interface ImportRepo extends JpaRepository<PriceImport,Long> {
   boolean existsBySupplierIdAndFileHash(Long supplierId,String hash);
+  Optional<PriceImport> findFirstBySupplierIdAndFileHash(Long supplierId,String hash);
   List<PriceImport> findAllByOrderByCreatedAtDesc();
 }
 interface ItemRepo extends JpaRepository<ImportItem,Long> {
