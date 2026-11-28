@@ -44,7 +44,15 @@ Não coloque o token no código, no `.env` ou em mensagens. Se o workflow falhar
 4. Clique **Confirmar importação**. Preços válidos recebem `Novo`, `Aumentou`, `Diminuiu` ou `Sem alteração`; itens sem produto associado ou com preço ausente/zero permanecem `Pendente`.
 5. Abra **Histórico** para consultar as variações e filtrar por produto, fornecedor ou importação. Enviar novamente o mesmo arquivo para o mesmo fornecedor retorna alerta de duplicidade; fornecedores diferentes podem usar o mesmo PDF.
 
-Os PDFs em `Referencias/` são amostras para a apresentação. O parser reconhece o formato A (`Ref. Interna | Produto | Unidade | Preço KG | Preço Fardo`) e cria uma linha de conferência por apresentação de preço, e o formato B (`Descrição | Atacado | Varejo`) separa as duas faixas da mesma forma. Código interno, descrição e unidade são extraídos separadamente; linhas com preço ausente/zero ficam pendentes na prévia. PDF escaneado sem camada de texto precisa de OCR, que está fora deste MVP. Produtos ausentes em uma importação não têm seu último preço apagado.
+## PDFs de demonstração
+
+Os PDFs e os valores em `Referencias/Demonstracao/` são fictícios e servem apenas para a apresentação. O parser reconhece o formato A (`Ref. Interna | Produto | Unidade | Preço KG | Preço Fardo`) e o formato B (`Descrição | Atacado | Varejo`), criando comparações separadas por tipo de preço. O código interno, a descrição e a unidade são extraídos separadamente.
+
+- **Formato A:** importe `Fornecedor_A_01_Formato_A.pdf` e depois `Fornecedor_A_02_Formato_A.pdf`, usando o mesmo fornecedor A. O par demonstra aumento, redução e sem alteração.
+- **Formato B:** importe `Fornecedor_B_01_Formato_B_Corrigido.pdf` e depois `Fornecedor_B_02_Formato_B_Corrigido.pdf`, usando o mesmo fornecedor B. O par compara Atacado e Varejo.
+- **Pendente:** `Fornecedor_A_03_Pendente.pdf` tem preço zero/incompleto e deve permanecer pendente.
+
+Cadastre os produtos internos antes de importar. Revise e confirme cada cotação antes de importar a seguinte; linhas sem produto associado ou com preço ausente/zero permanecem pendentes. PDFs escaneados sem camada de texto precisam de OCR, que não faz parte deste MVP. Produtos ausentes em uma importação não têm seu último preço apagado.
 
 ## API principal
 
